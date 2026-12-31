@@ -1,0 +1,114 @@
+/* System fonts only: nothing extra to download on slow mobile data. */
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --text: #17211b;
+  --muted: #526058;
+  --line: #d5ddd8;
+  --brand: #0b6b43;
+  --good: #0b6b43;
+  --bad: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101512;
+    --text: #e8efea;
+    --muted: #a3b1a9;
+    --line: #2e3933;
+    --brand: #6fd3a3;
+    --good: #6fd3a3;
+    --bad: #ff9c94;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+.site-header,
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-header a {
+  color: inherit;
+  padding: 0.6rem 0;
+}
+
+.site-header .brand {
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 1.5rem 0 1rem;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+.lead,
+.steps p {
+  color: var(--muted);
+}
+
+.steps {
+  margin: 2rem 0;
+  padding-left: 1.5rem;
+}
+
+.steps li {
+  margin-bottom: 1.25rem;
+}
+
+.steps li::marker {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.notice {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.services {
+  list-style: none;
+}
+
+.services li {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+}
+
+[data-state="ok"] {
+  color: var(--good);
+}
+
+[data-state="unavailable"] {
+  color: var(--bad);
+}
