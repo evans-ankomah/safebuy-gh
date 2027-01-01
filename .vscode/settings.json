@@ -14,7 +14,7 @@
   },
 
   // One editor-wide interpreter. Debugging and tasks use each service's own environment.
-  "python.defaultInterpreterPath": "${workspaceFolder}/services/api/.venv/Scripts/python.exe",
+  "python.defaultInterpreterPath": "${workspaceFolder}/services/api/.venv",
   "python.analysis.extraPaths": ["services/api/src", "services/worker/src"],
   "python.testing.pytestEnabled": true,
   "python.testing.cwd": "${workspaceFolder}/services/api",
