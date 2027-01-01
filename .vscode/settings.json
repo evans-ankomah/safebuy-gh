@@ -1,0 +1,29 @@
+{
+  "editor.formatOnSave": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.mypy_cache": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true
+  },
+  "search.exclude": {
+    "**/.next": true,
+    "**/.venv": true,
+    "**/package-lock.json": true,
+    "**/uv.lock": true
+  },
+
+  // One editor-wide interpreter. Debugging and tasks use each service's own environment.
+  "python.defaultInterpreterPath": "${workspaceFolder}/services/api/.venv/Scripts/python.exe",
+  "python.analysis.extraPaths": ["services/api/src", "services/worker/src"],
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/services/api",
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }
+  },
+
+  "eslint.workingDirectories": ["apps/web"],
+  "js/ts.tsdk.path": "apps/web/node_modules/typescript/lib",
+  "[terraform]": { "editor.defaultFormatter": "hashicorp.terraform" }
+}

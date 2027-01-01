@@ -1,0 +1,50 @@
+# Local dependencies only. The passwords here are for local use and are not secrets.
+# Postgres and Redis use ports 55432 and 56379, so they can run beside copies already installed.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: safebuy
+      POSTGRES_PASSWORD: safebuy
+      POSTGRES_DB: safebuy
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["postgres:/var/lib/postgresql"]
+    configs:
+      - source: test-database
+        target: /docker-entrypoint-initdb.d/test-database.sql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "safebuy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:56379:6379"]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  storage: # S3-compatible API at http://localhost:8333
+    image: chrislusf/seaweedfs:4.59
+    command: ["server", "-dir=/data", "-s3", "-ip.bind=0.0.0.0"]
+    ports: ["127.0.0.1:8333:8333"]
+    volumes: ["storage:/data"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9333/cluster/status"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+configs:
+  test-database: # Emptied by the integration tests, so it is separate from the one you work in.
+    content: CREATE DATABASE safebuy_test;
+
+volumes:
+  postgres:
+  redis:
+  storage:

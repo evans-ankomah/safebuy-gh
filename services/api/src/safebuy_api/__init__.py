@@ -1,0 +1,1 @@
+"""SafeBuy GH API."""
