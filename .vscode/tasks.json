@@ -1,0 +1,137 @@
+{
+  "version": "2.0.0",
+  "windows": {
+    "options": {
+      "shell": {
+        "executable": "cmd.exe",
+        "args": [
+          "/d",
+          "/c"
+        ]
+      }
+    }
+  },
+  "tasks": [
+    {
+      "label": "Install dependencies",
+      "dependsOn": [
+        "Install API",
+        "Install worker",
+        "Install web"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Install API",
+      "type": "shell",
+      "command": "uv sync --locked",
+      "options": {
+        "cwd": "${workspaceFolder}/services/api"
+      },
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "Install worker",
+      "type": "shell",
+      "command": "uv sync --locked",
+      "options": {
+        "cwd": "${workspaceFolder}/services/worker"
+      },
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "Install web",
+      "type": "shell",
+      "command": "npm ci",
+      "options": {
+        "cwd": "${workspaceFolder}/apps/web"
+      },
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "Start containers",
+      "type": "shell",
+      "command": "docker compose up --detach --wait",
+      "problemMatcher": []
+    },
+    {
+      "label": "Stop containers",
+      "type": "shell",
+      "command": "docker compose down",
+      "problemMatcher": []
+    },
+    {
+      "label": "Prepare database",
+      "type": "shell",
+      "command": "uv run --env-file .env alembic upgrade head",
+      "options": {
+        "cwd": "${workspaceFolder}/services/api"
+      },
+      "dependsOn": "Start containers",
+      "problemMatcher": []
+    },
+    {
+      "label": "Check everything",
+      "detail": "Runs the same checks as GitHub Actions, on this machine",
+      "dependsOn": [
+        "Check API",
+        "Check worker",
+        "Check web",
+        "Check Terraform"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Check API",
+      "type": "shell",
+      "command": "uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run pytest",
+      "options": {
+        "cwd": "${workspaceFolder}/services/api",
+        "env": {
+          "SAFEBUY_TEST_DATABASE_URL": "postgresql+psycopg://safebuy:safebuy@127.0.0.1:55432/safebuy_test",
+          "SAFEBUY_TEST_REDIS_URL": "redis://127.0.0.1:56379/15"
+        }
+      },
+      "dependsOn": "Start containers",
+      "problemMatcher": []
+    },
+    {
+      "label": "Check worker",
+      "type": "shell",
+      "command": "uv run ruff format --check . && uv run ruff check . && uv run mypy && uv run pytest",
+      "options": {
+        "cwd": "${workspaceFolder}/services/worker",
+        "env": {
+          "SAFEBUY_TEST_REDIS_URL": "redis://127.0.0.1:56379/15"
+        }
+      },
+      "dependsOn": "Start containers",
+      "problemMatcher": []
+    },
+    {
+      "label": "Check web",
+      "type": "shell",
+      "command": "npm run lint && npm run typecheck && npm test && npm run build",
+      "options": {
+        "cwd": "${workspaceFolder}/apps/web"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Check Terraform",
+      "type": "shell",
+      "command": "terraform fmt -check -recursive && terraform init -backend=false -lockfile=readonly && terraform validate",
+      "options": {
+        "cwd": "${workspaceFolder}/infra/terraform"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

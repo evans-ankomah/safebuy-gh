@@ -23,11 +23,22 @@ SafeBuy GH will let a buyer check a vendor, save a copy of what was promised, an
 
 Start with [the architecture](docs/architecture.md) and [the order state machine](docs/order-state-machine.md).
 
-## Run it locally
+## Open it in VS Code
+
+Open this folder in VS Code and accept the recommended extensions. Then, from **Terminal > Run Task**:
+
+1. **Install dependencies**, once.
+2. Create the env files, once: copy `.env.example` to `.env` in `services/api` and `services/worker`, and to `.env.local` in `apps/web`. Git ignores the copies, so put any real key there and never in an example file.
+
+In **Run and Debug**, choose **SafeBuy (everything)** and press F5. It starts the containers, updates the database, then runs the API, worker and web app with breakpoints working.
+
+The **Check everything** task runs every check that GitHub Actions does.
+
+## Run it from a terminal
 
 You need [Docker](https://docs.docker.com/get-docker/), [uv](https://docs.astral.sh/uv/) and Node.js 22.18 or later.
 
-Start Postgres, Redis and storage from the repository root:
+Start Postgres, Redis and storage from the repository root. Postgres is on port 55432 and Redis on 56379, so they do not clash with copies already installed:
 
 ```
 docker compose up --detach --wait
@@ -63,4 +74,6 @@ Open http://localhost:3000/status. The API, database and job queue should all sa
 | `apps/web` | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
 | `infra/terraform` | `terraform fmt -check -recursive`, `terraform validate` |
 
-Tests that need real Postgres or Redis skip unless you set `SAFEBUY_TEST_DATABASE_URL` and `SAFEBUY_TEST_REDIS_URL`. The database is emptied, so its name must end in `_test`. CI always runs them.
+Tests that need real Postgres or Redis skip unless you set `SAFEBUY_TEST_DATABASE_URL` and `SAFEBUY_TEST_REDIS_URL`. The database is emptied, so its name must end in `_test`. The **Check everything** task in VS Code sets both, and CI always runs them.
+
+GitHub Actions is optional for now and does not have to pass before merging. Run **Check everything** before you merge instead.

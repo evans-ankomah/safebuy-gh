@@ -1,4 +1,5 @@
 # Local dependencies only. The passwords here are for local use and are not secrets.
+# Postgres and Redis use ports 55432 and 56379, so they can run beside copies already installed.
 services:
   postgres:
     image: postgres:18-alpine
@@ -6,8 +7,11 @@ services:
       POSTGRES_USER: safebuy
       POSTGRES_PASSWORD: safebuy
       POSTGRES_DB: safebuy
-    ports: ["127.0.0.1:5432:5432"]
+    ports: ["127.0.0.1:55432:5432"]
     volumes: ["postgres:/var/lib/postgresql"]
+    configs:
+      - source: test-database
+        target: /docker-entrypoint-initdb.d/test-database.sql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "safebuy"]
       interval: 5s
@@ -17,7 +21,7 @@ services:
   redis:
     image: redis:8-alpine
     command: ["redis-server", "--appendonly", "yes"]
-    ports: ["127.0.0.1:6379:6379"]
+    ports: ["127.0.0.1:56379:6379"]
     volumes: ["redis:/data"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -35,6 +39,10 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+configs:
+  test-database: # Emptied by the integration tests, so it is separate from the one you work in.
+    content: CREATE DATABASE safebuy_test;
 
 volumes:
   postgres:

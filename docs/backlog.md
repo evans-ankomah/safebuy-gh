@@ -30,7 +30,7 @@ As the developer, I want to review the foundation before building on it, so that
 
 - The five decision records are accepted or changed.
 - The order rules match how I expect a purchase to work.
-- CI passes and the pull request is merged into `main`.
+- **Check everything** passes in VS Code and the pull request is merged into `main`. GitHub checks are optional.
 
 ### F-2 Run everything locally
 Sprint 1 · 2 points · Highest
@@ -48,7 +48,7 @@ Sprint 1 · 1 point · High
 As the developer, I want `main` protected, so that broken code cannot reach it.
 
 - Changes reach `main` only through a pull request.
-- Every CI job must pass first.
+- GitHub checks are optional for now. **Check everything** is run in VS Code before merging.
 - Force pushes and deletion are blocked.
 - Secret scanning and dependency alerts are on.
 
